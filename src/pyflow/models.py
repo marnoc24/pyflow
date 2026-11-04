@@ -1,10 +1,45 @@
 from dataclasses import dataclass, field
+from enum import Enum
 from typing import Callable, Any, Mapping
 import copy
 
 
 class WorkflowValidationError(Exception):
     pass
+
+
+class TaskStatus(str, Enum):
+    PENDING = "pending"
+    RUNNING = "running"
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+    SKIPPED = "skipped"
+
+
+@dataclass
+class TaskState:
+    status: TaskStatus = TaskStatus.PENDING
+    output: Any = None
+    error: BaseException | None = None
+    started_at: float | None = None
+    finished_at: float | None = None
+    duration: float | None = None
+
+
+@dataclass
+class RunResult:
+    outputs: dict[str, Any] = field(default_factory=dict)
+    task_states: dict[str, TaskState] = field(default_factory=dict)
+    succeeded: bool = True
+    duration: float = 0.0
+
+    def report(self) -> str:
+        lines = ["Workflow execution report"]
+        for name, state in self.task_states.items():
+            duration = "n/a" if state.duration is None else f"{state.duration:.6f}s"
+            lines.append(f"{name}: {state.status.value} ({duration})")
+        lines.append(f"total: {self.duration:.6f}s")
+        return "\n".join(lines)
 
 
 @dataclass
