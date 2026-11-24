@@ -7,7 +7,7 @@ from pyflow.models import (
     WorkflowValidationError,
 )
 from pyflow.graph import topological_order, execution_layers
-from pyflow.execution import TaskExecutionError, run
+from pyflow.execution import TaskExecutionError, async_run, run
 
 __all__ = [
     "Task",
@@ -20,4 +20,5 @@ __all__ = [
     "execution_layers",
     "TaskExecutionError",
     "run",
+    "async_run",
 ]

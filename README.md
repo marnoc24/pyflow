@@ -1,6 +1,7 @@
-# pyflow - lab 2
+# pyflow - lab 3
 
-Synchroniczny silnik wykonawczy dla workflowu opartego o DAG.
+Silnik wykonawczy dla workflowu opartego o DAG. Dostępne są wykonanie
+synchroniczne (`run`) oraz asynchroniczne (`async_run`).
 
 ## API
 
@@ -24,12 +25,28 @@ print(result.report())
 
 `RunResult` zawiera `outputs`, `task_states`, `succeeded` oraz czas całego
 przebiegu. Stan zadania może być `PENDING`, `RUNNING`, `SUCCEEDED`, `FAILED`
-albo `SKIPPED`; stan zawiera także wynik, błąd i czas wykonania.
+albo `SKIPPED`; stan zawiera także wynik, błąd, liczbę prób i czas wykonania.
 
-Po pierwszym błędzie silnik stosuje politykę fail-fast: zadanie jest oznaczane
-`FAILED`, wszystkie pozostałe zadania są `SKIPPED`, a `TaskExecutionError` jest
-zgłaszany z oryginalnym wyjątkiem jako przyczyną. Wynik częściowego przebiegu
-jest dostępny jako `exception.result`.
+Po ostatecznym błędzie silnik stosuje politykę fail-fast między warstwami:
+zadanie jest oznaczane `FAILED`, pozostałe zadania `SKIPPED`, a
+`TaskExecutionError` jest zgłaszany z oryginalnym wyjątkiem jako przyczyną.
+Wynik częściowego przebiegu jest dostępny jako `exception.result`.
+
+## Wykonanie asynchroniczne
+
+`async_run(workflow, max_concurrency=4)` uruchamia zadania z tej samej
+warstwy współbieżnie, a kolejną warstwę dopiero po zakończeniu bieżącej.
+Funkcje asynchroniczne są oczekiwane, a synchroniczne uruchamiane przez
+`asyncio.to_thread`. Wynik synchronicznego callable'a, który jest awaitable
+(np. wrapper dekoratora), również zostaje oczekiwany.
+
+Zadanie może ustawić `retries` (dodatkowe próby, domyślnie `0`) i `timeout`
+(limit sekund dla pojedynczej próby albo `None`). Retry używa exponential
+backoffu `base_delay * 2**attempt`; parametr `base_delay=0` pozwala testować
+bez oczekiwania. Błędy konfiguracji workflowu nie są ponawiane. Cancellation
+jest propagowane i nie jest zamieniane na błąd zadania. Timeout synchronicznej
+funkcji przerywa oczekiwanie silnika, ale nie może zatrzymać już działającego
+wątku.
 
 ## Przykład CSV
 
