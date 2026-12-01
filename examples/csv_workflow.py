@@ -31,7 +31,11 @@ def make_report(inputs, params):
     return report_path.read_text(encoding="utf-8")
 
 
-def build_workflow(csv_path, report_path):
+def build_workflow(csv_path=None, report_path=None):
+    example_dir = Path(__file__).parent
+    csv_path = csv_path or example_dir / "records.csv"
+    report_path = report_path or example_dir / "report.json"
+
     workflow = Workflow()
     workflow.add_task(Task("read", read_csv, params={"path": csv_path}))
     workflow.add_task(Task("clean", clean_records, dependencies={"read"}))
